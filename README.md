@@ -4,12 +4,21 @@ Next.js App Router storefront using Supabase for Postgres, authentication, and u
 
 ## Start the app
 
-1. Install Node.js 22 or newer and run `npm install` in this folder.
+1. Install Node.js 22.x and run `npm install` in this folder.
 2. Copy `.env.example` to `.env.local` and set the Supabase project URL and publishable key from your Supabase project's API settings.
 3. In Supabase SQL Editor, paste and run [`supabase/schema.sql`](supabase/schema.sql). It creates the catalog, profiles, cart, and order tables, enables row-level security, and seeds all 5 leagues, 26 teams, and 26 jerseys from the supplied MySQL dumps.
 4. Run `npm run dev` and open `http://localhost:3000`.
 
 The email/password sign-up, sign-in, forgot-password, and password-reset pages use Supabase Auth. Configure your Supabase Auth URL settings with your local URL (`http://localhost:3000`) and production site URL when deployed. Add `/auth/callback` as an allowed redirect URL.
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub and import it into Vercel. Vercel detects Next.js automatically; keep the project root as the repository root and use the default install, build (`npm run build`), and output settings.
+2. In Vercel Project Settings > Environment Variables, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production, Preview, and Development as needed. Get both values from the Supabase project API settings. Do not add `SUPABASE_SERVICE_ROLE_KEY` to Vercel; it is only for the trusted-machine legacy user import script.
+3. Deploy once to get the Vercel URL. In Supabase Authentication > URL Configuration, set the Site URL to your production domain, then add `http://localhost:3000/**`, `https://*-<your-team>.vercel.app/**`, and your production domain's `/auth/callback` route to the Redirect URLs allow list. Replace `<your-team>` with the Vercel account or team slug. Add any custom production domain you connect as well.
+4. Redeploy after setting the Vercel environment variables. Test sign-up confirmation and password reset from the production domain; the callback route is `/auth/callback`.
+
+The project pins the Vercel runtime to Node.js 22.x. Product images in the sourced-products section are loaded from the official retailer image URLs.
 
 ## Existing accounts
 
