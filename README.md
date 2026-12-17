@@ -20,6 +20,15 @@ The email/password sign-up, sign-in, forgot-password, and password-reset pages u
 
 The project pins the Vercel runtime to Node.js 22.x. Product images in the sourced-products section are loaded from the official retailer image URLs.
 
+## Deploy to Netlify
+
+1. Import this GitHub repository in Netlify. Use the repository root as the base directory; the included `netlify.toml` runs `npm run build`, and `.nvmrc` selects Node.js 22. Leave the Next.js publish/output directory to Netlify's automatic framework setup. Netlify's Next.js adapter is detected automatically; do not add a separate adapter plugin.
+2. In the Netlify site's environment variables, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and Deploy Previews (and branch deploys if you use them). Get both from the Supabase project API settings. Do not add `SUPABASE_SERVICE_ROLE_KEY`; it is only for the trusted-machine legacy user import script.
+3. Deploy to get the Netlify site URL. In Supabase Authentication > URL Configuration, set the Site URL to your production domain. Add `http://localhost:3000/**`, `https://**--<your-site>.netlify.app/**`, and your production domain's `/auth/callback` route to the Redirect URLs allow list. Replace `<your-site>` with the Netlify site name, and add any custom production domain you connect.
+4. Redeploy after setting environment variables. Test account confirmation and password reset on the production domain; the callback route is `/auth/callback`.
+
+Netlify documents automatic Next.js setup through its OpenNext adapter, including App Router, server rendering, route handlers, and middleware. The adapter is intentionally not pinned so Netlify can select its compatible version during builds.
+
 ## Existing accounts
 
 The old MySQL dump stores bcrypt password hashes. Supabase Auth supports importing bcrypt hashes through its Admin API, but the service role key must stay on a trusted machine and must never use a `NEXT_PUBLIC_` environment variable. The import script reads the existing data in `DB/shelf_db_users.sql`, imports names and emails, preserves bcrypt passwords, marks existing emails confirmed, and skips accounts already present by email.
