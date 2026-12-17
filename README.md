@@ -1,101 +1,45 @@
-[README.md](https://github.com/user-attachments/files/21962451/README.md)
-# Full Stack Jersey E-commerce Demo
+# The Football Shelf
 
-This project is a full stack e-commerce store online that caters to all football fans, as it is only a start up we only sell jerseys but have plans to expand to a veriaty of products including customized football jerseys.
+Next.js App Router storefront using Supabase for Postgres, authentication, and user carts/orders.
 
-## Project Structure
+## Start the app
 
+1. Install Node.js 22 or newer and run `npm install` in this folder.
+2. Copy `.env.example` to `.env.local` and set the Supabase project URL and publishable key from your Supabase project's API settings.
+3. In Supabase SQL Editor, paste and run [`supabase/schema.sql`](supabase/schema.sql). It creates the catalog, profiles, cart, and order tables, enables row-level security, and seeds all 5 leagues, 26 teams, and 26 jerseys from the supplied MySQL dumps.
+4. Run `npm run dev` and open `http://localhost:3000`.
+
+The email/password sign-up, sign-in, forgot-password, and password-reset pages use Supabase Auth. Configure your Supabase Auth URL settings with your local URL (`http://localhost:3000`) and production site URL when deployed. Add `/auth/callback` as an allowed redirect URL.
+
+## Existing accounts
+
+The old MySQL dump stores bcrypt password hashes. Supabase Auth supports importing bcrypt hashes through its Admin API, but the service role key must stay on a trusted machine and must never use a `NEXT_PUBLIC_` environment variable. The import script reads the existing data in `DB/shelf_db_users.sql`, imports names and emails, preserves bcrypt passwords, marks existing emails confirmed, and skips accounts already present by email.
+
+Add `SUPABASE_SERVICE_ROLE_KEY` to your local `.env.local`, then run:
+
+```sh
+node --env-file=.env.local scripts/import-legacy-users.mjs
 ```
-FS_DEMO/
-├── backend/         # Node.js/Express backend
-├── frontend/        # Vue.js frontend
-├── package.json     # Root package file
-└── ...
+
+Remove the service role key from your local environment after the import. The SQL setup creates `public.profiles`; its trigger links imported accounts to profiles and retains each old numeric user ID as `legacy_user_id`. The SQL Editor cannot safely create Supabase Auth accounts, so user import is intentionally a separate Admin API step.
+
+## App routes
+
+- `/` Home and featured jerseys
+- `/collections/men`, `/collections/women`, `/collections/kids` Collection pages
+- `/jerseys/[id]` Jersey details
+- `/login`, `/signup`, `/forgot-password`, `/reset-password` Authentication
+- `/cart`, `/checkout`, `/account` Cart and order requests
+- `/about`, `/contact`, `/policies/shipping`, `/policies/returns`, `/policies/terms` Store information
+
+Checkout currently submits a pending order request and stores its delivery details. It does not charge a payment method. Connect a payment provider before accepting live payments.
+
+## Useful commands
+
+```sh
+npm run dev
+npm run build
+npm start
 ```
 
-### Backend
-- **Location:** `backend/`
-- **Languages used:** Node.js, Express, PostgreSQL
-- **Key Folders:**
-  - `config/` - Database configuration
-  - `controllers/` - Route controllers (auth, cart, jerseys, etc.)
-  - `middleware/` - Authentication middleware
-  - `models/` - Database models
-  - `routes/` - API route definitions
-  - `utils/` - Utility functions (e.g., email sending)
-  - `migrations/` - SQL migration scripts
-- **Entry Point:** `backend/index.js`
-
-### Frontend
-- **Location:** `frontend/`
-- **Tech:** Vue.js
-- **Key Folders:**
-  - `src/components/` - Vue components
-  - `src/views/` - Page views
-  - `src/services/` - API and business logic
-  - `src/store/` - Vuex store
-  - `public/` - Static assets (images, icons, etc.)
-- **Entry Point:** `frontend/src/main.js`
-
-## Setup Instructions
-
-### Prerequisites
-- Node.js (v14+ recommended)
-- npm
-- PostgreSQL
-
-### Backend Setup
-1. Navigate to the backend folder:
-   
-   cd backend
-   
-2. Install dependencies:
-   npm install
-
-   dependencies:
-   npm install
-   bcrypt
-   bcryptjs
-   body-parser
-   cors
-   dotenv
-   express
-   jsonwebtoken
-   mysql2
-   nodemailer
-   nodemon
-
-   
-3. Database will be provided in a seperate dumps folder.(I exported it as i lost the updated code)
-
-4. Start the backend server:
-   
-   node --watch index
-   
-
-### Frontend Setup
-1. Navigate to the frontend folder:
-   
-   cd frontend
-   
-2. Install dependencies:
-   npm install
-   axios
-   core-js
-   register-service-worker
-   vue
-   vue-router
-   vuex
-   
-3. Start the frontend development server:
-   
-   npm run serve
-   
-
-## Features
-- User authentication (login, signup, password reset)
-- Product browsing and filtering
-- Shopping cart and checkout
-- Email notifications
-- Responsive design
-
+The retained MySQL dumps under `DB/` are inputs for the migration scripts. `scripts/generate-schema.mjs` regenerates `supabase/schema.sql` from the league, team, and jersey data; `scripts/import-legacy-users.mjs` reads the legacy users dump.
